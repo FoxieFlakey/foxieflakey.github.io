@@ -24,7 +24,15 @@ macro_rules! art {
 }
 #[rustfmt::skip]
 // Dont touch the line next to this, its modified by lua
-pub static ARTS: [Art; 360] = [
+pub static ARTS: [Art; 361] = [
+    art! {
+        posted_on: NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(),
+        data: include_bytes!("data/Upside Down Face Foxie.png"),
+        title: "Upside Down Faced Foxie",
+        page_id: "upside_down_faced_foxie",
+        description_long: "So my friend give very cute idea of flipping only the face upside down. And looking cute",
+        keywords: &["foxieflakey", "upsidedowntf", "upsidedown", "udtf", "upside", "down", "foxieflakey", "the", "cute", "red", "fox", "girl", "face", "funny", "cute", "female", "red", "fox"]
+    },
     art! {
         posted_on: NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(),
         data: include_bytes!("data/w. Foxie.png"),
@@ -3403,6 +3411,7 @@ what do you all think?",
         description_long: "A drawing of my OC (which is primary representation of me :3 )",
     },
 ];
+
 
 
 
