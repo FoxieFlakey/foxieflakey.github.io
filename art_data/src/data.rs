@@ -24,7 +24,15 @@ macro_rules! art {
 }
 #[rustfmt::skip]
 // Dont touch the line next to this, its modified by lua
-pub static ARTS: [Art; 358] = [
+pub static ARTS: [Art; 359] = [
+    art! {
+        posted_on: NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(),
+        data: include_bytes!("data/Stupid Fox.png"),
+        title: "Stupid Fox",
+        page_id: "stupid_fox",
+        description_long: "So this from a random roleplay where someone wrote Stupid Fox over my nulled face x3",
+        keywords: &["emote", "foxieflakey", "the", "cute", "red", "fox", "null", "written", "face", "nulled", "nullification", "cute", "funny", "stupid", "dumb", "fox", "girl", "female"]
+    },
     art! {
         posted_on: NaiveDate::from_ymd_opt(2026, 11, 28).unwrap(),
         data: include_bytes!("data/Birthday Cake Foxie outlined rainbow.png"),
@@ -3387,6 +3395,7 @@ what do you all think?",
         description_long: "A drawing of my OC (which is primary representation of me :3 )",
     },
 ];
+
 
 
 
