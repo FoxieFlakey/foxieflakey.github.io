@@ -24,7 +24,15 @@ macro_rules! art {
 }
 #[rustfmt::skip]
 // Dont touch the line next to this, its modified by lua
-pub static ARTS: [Art; 359] = [
+pub static ARTS: [Art; 360] = [
+    art! {
+        posted_on: NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(),
+        data: include_bytes!("data/w. Foxie.png"),
+        title: ".w. Foxie",
+        page_id: "emote_w_foxie",
+        description_long: ".w.",
+        keywords: &["foxieflakey", "w", "emote", "cute", "fox", "girl", "funny", "female", "emoji", "funny", "expression", "cute"]
+    },
     art! {
         posted_on: NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(),
         data: include_bytes!("data/Stupid Fox.png"),
@@ -3395,6 +3403,7 @@ what do you all think?",
         description_long: "A drawing of my OC (which is primary representation of me :3 )",
     },
 ];
+
 
 
 
