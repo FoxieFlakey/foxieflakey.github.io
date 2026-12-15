@@ -24,7 +24,15 @@ macro_rules! art {
 }
 #[rustfmt::skip]
 // Dont touch the line next to this, its modified by lua
-pub static ARTS: [Art; 361] = [
+pub static ARTS: [Art; 362] = [
+    art! {
+        posted_on: NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(),
+        data: include_bytes!("data/puffy limbs.png"),
+        title: "Puffy Limbs",
+        page_id: "puffy_limbs",
+        description_long: "Hmmm I have random idea to puff  all except my head",
+        keywords: &["foxieflakey", "the", "cute", "red", "fox", "girl", "puffy", "limbs", "foxieflakey", "the", "cute", "red", "fox", "girl", "pooltoy", "balloon", "inflation", "limbs", "u_cutefoxuwu", "c_all"]
+    },
     art! {
         posted_on: NaiveDate::from_ymd_opt(2026, 12, 14).unwrap(),
         data: include_bytes!("data/Upside Down Face Foxie.png"),
@@ -3411,6 +3419,7 @@ what do you all think?",
         description_long: "A drawing of my OC (which is primary representation of me :3 )",
     },
 ];
+
 
 
 
