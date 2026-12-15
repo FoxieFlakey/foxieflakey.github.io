@@ -24,7 +24,15 @@ macro_rules! art {
 }
 #[rustfmt::skip]
 // Dont touch the line next to this, its modified by lua
-pub static ARTS: [Art; 362] = [
+pub static ARTS: [Art; 363] = [
+    art! {
+        posted_on: NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(),
+        data: include_bytes!("data/3rd_Commision_Foxie.png"),
+        title: "3rd Commision Also Filing Cabinet Foxie",
+        page_id: "3_rd_commision_also_filing_cabinet_foxie",
+        description_long: "So I open commision again liek usual $5 and whatever extra you want to give. Payment only can be with PayPal.\n\nAny character :3 or mine to be tf\'ed into any inanimate objects that im comfortable with.",
+        keywords: &["foxieflakey", "the", "cute", "red", "fox", "girl", "commision", "inanimatetf", "transformation", "object", "objecttf", "cute", "female", "fc001", "filing", "cabinet", "filing", "cabinet"]
+    },
     art! {
         posted_on: NaiveDate::from_ymd_opt(2026, 12, 15).unwrap(),
         data: include_bytes!("data/puffy limbs.png"),
@@ -3419,6 +3427,7 @@ what do you all think?",
         description_long: "A drawing of my OC (which is primary representation of me :3 )",
     },
 ];
+
 
 
 
