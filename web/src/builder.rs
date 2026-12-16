@@ -9,7 +9,7 @@ use parking_lot::{MappedRwLockReadGuard, RwLock, RwLockReadGuard, RwLockWriteGua
 
 use crate::{
     builder::wasm::Wasm,
-    config::{self, ResourceType},
+    config::{self, Resource, ResourceType},
     util,
 };
 
@@ -150,7 +150,11 @@ impl<'fetcher> Builder<'fetcher> {
     }
 
     pub fn build_all<'this>(&'this self) -> Result<(), BuildError<'this>> {
-        for path in config::RESOURCES.keys() {
+        for (path, resource) in config::RESOURCES.iter() {
+            if matches!(resource, Resource::HtmlBuildResource(_)) {
+                // Skip HTML build resources (they're not meant be served)
+                continue;
+            }
             self.get(path)?;
         }
         Ok(())
@@ -207,12 +211,14 @@ impl<'fetcher> Builder<'fetcher> {
                 }
             }
 
+            // This is build resources, is not intended to be served
+            Some(ResourceType::HtmlBuildResource) => {
+                return Err(BuildError::CannotFindResource(path));
+            }
+
             None
             | Some(
-                ResourceType::Css
-                | ResourceType::HtmlBuildResource
-                | ResourceType::PreprocessAndIncludeHtml
-                | ResourceType::RawBytes,
+                ResourceType::Css | ResourceType::PreprocessAndIncludeHtml | ResourceType::RawBytes,
             ) => {
                 // These resources has the data embededded directly onto 'Resource'
                 match state.call_fetcher(&path) {
