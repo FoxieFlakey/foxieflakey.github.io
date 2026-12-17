@@ -47,6 +47,9 @@ pub fn call_to_rust() {
             win.0.on_close(move || {
                 let upgraded = win_weak.upgrade().unwrap();
                 ACTIVE_WINDOWS.with_borrow_mut(|x| x.remove(&ByThinAddress(upgraded)));
+
+                let upgraded = win_weak.upgrade().unwrap();
+                STACKING.with_borrow_mut(|x| x.remove(&ByThinAddress(upgraded)));
             });
 
             let win_weak = Arc::downgrade(&win);
