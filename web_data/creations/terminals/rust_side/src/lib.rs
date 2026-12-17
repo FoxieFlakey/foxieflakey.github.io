@@ -1,6 +1,7 @@
-use std::{cell::RefCell, collections::HashSet, mem, sync::Arc};
+use std::{cell::RefCell, mem, sync::Arc};
 
 use by_address::ByThinAddress;
+use hashlink::LinkedHashSet;
 use wasm_bindgen::{
     JsCast,
     prelude::{Closure, wasm_bindgen},
@@ -13,8 +14,19 @@ mod window;
 mod xterm;
 
 thread_local! {
-    static ACTIVE_WINDOWS: RefCell<HashSet<ByThinAddress<Arc<TerminalWindow>>>> =
-        RefCell::new(HashSet::new());
+    static ACTIVE_WINDOWS: RefCell<LinkedHashSet<ByThinAddress<Arc<TerminalWindow>>>> =
+        RefCell::new(LinkedHashSet::new());
+    static STACKING: RefCell<LinkedHashSet<ByThinAddress<Arc<TerminalWindow>>>> = RefCell::new(LinkedHashSet::new());
+}
+
+fn recalculate_stacking() {
+    STACKING.with_borrow(|x| {
+        let mut z_index = 0;
+        x.iter().for_each(|win| {
+            win.0.0.set_z_index(z_index);
+            z_index += 1;
+        });
+    })
 }
 
 #[wasm_bindgen]
@@ -26,17 +38,25 @@ pub fn call_to_rust() {
                 None,
             ));
 
-            win.0.set_pos(50, 90);
             win.1
                 .writeln(&format!("Hi I'm terminal number #{}", x.len()));
             win.1.writeln("This terminal doesnt accept any input :<");
 
             let win_weak = Arc::downgrade(&win);
+            win.0.set_pos(50, 90);
             win.0.on_close(move || {
                 let upgraded = win_weak.upgrade().unwrap();
                 ACTIVE_WINDOWS.with_borrow_mut(|x| x.remove(&ByThinAddress(upgraded)));
             });
 
+            let win_weak = Arc::downgrade(&win);
+            win.0.on_focus(move || {
+                let upgraded = win_weak.upgrade().unwrap();
+                STACKING.with_borrow_mut(|x| x.to_back(&ByThinAddress(upgraded)));
+                recalculate_stacking();
+            });
+
+            STACKING.with_borrow_mut(|x| x.insert(ByThinAddress(win.clone())));
             x.insert(ByThinAddress(win));
         });
     });

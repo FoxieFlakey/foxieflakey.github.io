@@ -14,6 +14,8 @@ struct Shared {
     window_resize_observer: ResizeObserver,
     on_resize_callbacks: Vec<Box<dyn FnMut()>>,
     on_close_callbacks: Vec<Box<dyn FnMut()>>,
+    on_focus_callbacks: Vec<Box<dyn FnMut()>>,
+    on_focus_lost_callbacks: Vec<Box<dyn FnMut()>>,
 
     _observer_callback: Closure<dyn FnMut(js_sys::Array)>,
 }
@@ -338,6 +340,44 @@ impl Window {
                 .expect("Cannot listen for click event for close button");
             mem::forget(event_handler);
 
+            let ret2 = weak.clone();
+            let event_handler = Closure::<dyn FnMut()>::new(move || {
+                let ret2 = ret2.upgrade().unwrap();
+                ret2.set_unfocused();
+                ret2.state
+                    .lock()
+                    .unwrap()
+                    .on_focus_lost_callbacks
+                    .iter_mut()
+                    .for_each(|x| x());
+                web_sys::console::info_1(&"Unfocused".into());
+            });
+            elem.add_event_listener_with_callback(
+                "focusout",
+                event_handler.as_ref().unchecked_ref(),
+            )
+            .expect("Cannot listen for focusout for window");
+            mem::forget(event_handler);
+
+            let ret2 = weak.clone();
+            let event_handler = Closure::<dyn FnMut()>::new(move || {
+                let ret2 = ret2.upgrade().unwrap();
+                ret2.set_focused();
+                ret2.state
+                    .lock()
+                    .unwrap()
+                    .on_focus_callbacks
+                    .iter_mut()
+                    .for_each(|x| x());
+                web_sys::console::info_1(&"Focused".into());
+            });
+            elem.add_event_listener_with_callback(
+                "focusin",
+                event_handler.as_ref().unchecked_ref(),
+            )
+            .expect("Cannot listen for focusin for window");
+            mem::forget(event_handler);
+
             Window {
                 title: title.to_string(),
                 container,
@@ -349,6 +389,8 @@ impl Window {
                     window_resize_observer: observer,
                     on_resize_callbacks: Vec::new(),
                     on_close_callbacks: Vec::new(),
+                    on_focus_callbacks: Vec::new(),
+                    on_focus_lost_callbacks: Vec::new(),
                     _observer_callback: observer_callback,
                 }),
                 header,
@@ -415,5 +457,36 @@ impl Window {
             .unwrap()
             .on_close_callbacks
             .push(Box::new(callback));
+    }
+
+    pub fn set_focused(&self) {
+        let _ = self.this.class_list().remove_1("unfocused");
+    }
+
+    pub fn set_unfocused(&self) {
+        let _ = self.this.class_list().add_1("unfocused");
+    }
+
+    pub fn on_focus<F: FnMut() + 'static>(&self, callback: F) {
+        self.state
+            .lock()
+            .unwrap()
+            .on_focus_callbacks
+            .push(Box::new(callback));
+    }
+
+    pub fn on_focus_lost<F: FnMut() + 'static>(&self, callback: F) {
+        self.state
+            .lock()
+            .unwrap()
+            .on_focus_lost_callbacks
+            .push(Box::new(callback));
+    }
+
+    pub fn set_z_index(&self, index: i32) {
+        self.this
+            .style()
+            .set_property("z-index", &index.to_string())
+            .expect("Cannot set z-index");
     }
 }
