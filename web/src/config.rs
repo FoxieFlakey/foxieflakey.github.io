@@ -1,6 +1,6 @@
 use std::{borrow::Cow, collections::HashMap, sync::LazyLock};
 
-use crate::macros::{css, html, html_dep, raw, wasm};
+use crate::macros::{css, html, html_dep, js, json, raw, wasm};
 
 pub mod arts;
 mod sitemap;
@@ -86,7 +86,28 @@ pub static RESOURCES: LazyLock<HashMap<String, Resource>> = LazyLock::new(|| {
         wasm!("/creations/college_sap/saps_emulators"),
         html!("/creations/college_sap/index.html"),
         css!("/creations/college_sap/style.css"),
-        raw!("/creations/college_sap/script.js"),
+        js!("/creations/college_sap/script.js"),
+        js!("/creations/terminals/script.js"),
+        js!("/creations/terminals/window.js"),
+        css!("/creations/terminals/stylesheet.css"),
+        css!("/creations/terminals/window.css"),
+        json!("/js/xterm.js.map"),
+        js!("/js/xterm.js"),
+        json!("/js/xterm/addon-web-links.js.map"),
+        js!("/js/xterm/addon-web-links.js"),
+        json!("/js/xterm/addon-webgl.js.map"),
+        js!("/js/xterm/addon-webgl.js"),
+        json!("/js/xterm/addon-search.js.map"),
+        js!("/js/xterm/addon-search.js"),
+        json!("/js/xterm/addon-image.js.map"),
+        js!("/js/xterm/addon-image.js"),
+        json!("/js/xterm/addon-fit.js.map"),
+        js!("/js/xterm/addon-fit.js"),
+        json!("/js/xterm/addon-progress.js.map"),
+        js!("/js/xterm/addon-progress.js"),
+        json!("/js/xterm/addon-clipboard.js.map"),
+        js!("/js/xterm/addon-clipboard.js"),
+        css!("/css/xterm.css"),
         // Do not remove this comment too, its for scanning stuffs
     ];
 
@@ -103,6 +124,8 @@ pub static RESOURCES: LazyLock<HashMap<String, Resource>> = LazyLock::new(|| {
             Resource::RawBytes(_)
             | Resource::HtmlBuildResource(_)
             | Resource::PreprocessAndIncludeHtml(_)
+            | Resource::Json(_)
+            | Resource::JavaScript(_)
             | Resource::Css(_) => {
                 map.insert(path, resource);
             }
@@ -141,6 +164,8 @@ pub enum Resource<'bytes> {
     HtmlBuildResource(Cow<'bytes, [u8]>),
     PreprocessAndIncludeHtml(Cow<'bytes, [u8]>),
     Css(Cow<'bytes, [u8]>),
+    Json(Cow<'bytes, [u8]>),
+    JavaScript(Cow<'bytes, [u8]>),
 
     // A wasm component
     WasmRust,
@@ -156,6 +181,8 @@ pub enum ResourceType {
     HtmlBuildResource,
     PreprocessAndIncludeHtml,
     Css,
+    Json,
+    JavaScript,
     WasmRust,
     WasmRustLoader,
 }
@@ -167,6 +194,8 @@ impl<'data> Resource<'data> {
             Resource::HtmlBuildResource(_) => ResourceType::HtmlBuildResource,
             Resource::PreprocessAndIncludeHtml(_) => ResourceType::PreprocessAndIncludeHtml,
             Resource::Css(_) => ResourceType::Css,
+            Resource::Json(_) => ResourceType::Json,
+            Resource::JavaScript(_) => ResourceType::JavaScript,
             Resource::WasmRust => ResourceType::WasmRust,
             Resource::WasmRustLoader => ResourceType::WasmRustLoader,
         }
@@ -177,6 +206,8 @@ impl<'data> Resource<'data> {
             Resource::RawBytes(items)
             | Resource::HtmlBuildResource(items)
             | Resource::Css(items)
+            | Resource::Json(items)
+            | Resource::JavaScript(items)
             | Resource::PreprocessAndIncludeHtml(items) => items,
             Resource::WasmRust | Resource::WasmRustLoader => {
                 panic!("WasmRust resource DOES NOT have data in it")

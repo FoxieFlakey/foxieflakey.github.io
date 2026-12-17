@@ -1,0 +1,39 @@
+.window {
+  background-color: lightgray;
+  position: absolute;
+  top: 70px;
+  left: 200px;
+  width: 400px;
+  height: 200px;
+  border: 2px solid black;
+  display: flex;
+  flex-direction: column;
+}
+
+.window > .header {
+  background-color: orange;
+  width: 100%;
+  border-bottom: 2px solid black;
+  border-collapse: collapse;
+  border-spacing: 0px;
+}
+
+.window > .header .gap_filler {
+  flex: 1;
+}
+
+.window > .header tr {
+  display: flex;
+}
+
+.window > .header .title {
+  padding: 5px;
+}
+
+.window > .header button {
+  min-width: initial; width: 2em; height: 2em;
+  min-width: initial; width: 2em; height: 2em;
+  min-width: initial; width: 2em; height: 2em;
+}
+
+

@@ -1,0 +1,56 @@
+<import src="/components/page.html" />
+<import src="/components/opengraph.html" />
+<import src="/components/popup.html" />
+<import src="../popup.html" />
+
+<html lang="en">
+  <head>
+    <title>Terminal thingy with Xterm.js</title>
+    <x-base-metadata />
+    <x-popup-headers />
+    <x-default-opengraph-image />
+    <x-metadata-title content="XTerm.js demo/experiment idk" />
+    <meta property="og:type" content="website" />
+    <x-metadata-description content="So looking to look at xterm.js" />
+    <link rel="stylesheet" href="$root/css/xterm.css" />
+    <link rel="stylesheet" href="$root/creations/terminals/window.css" />
+    <link rel="stylesheet" href="$root/creations/terminals/stylesheet.css" />
+    
+    <!-- The xterms! -->
+    <script src="$root/js/xterm.js" defer></script>
+    <script src="$root/js/xterm/addon-clipboard.js" defer></script>
+    <script src="$root/js/xterm/addon-fit.js" defer></script>
+    <script src="$root/js/xterm/addon-image.js" defer></script>
+    <script src="$root/js/xterm/addon-progress.js" defer></script>
+    <script src="$root/js/xterm/addon-search.js" defer></script>
+    <script src="$root/js/xterm/addon-web-links.js" defer></script>
+    <script src="$root/js/xterm/addon-webgl.js" defer></script>
+    <script src="$root/creations/terminals/window.js" defer></script>
+    <script src="$root/creations/terminals/script.js" defer></script>
+  </head>
+  
+  <body>
+    <noscript>
+      Javascript is REQUIRED! How else xterm.js works :3<br />
+    </noscript>
+    
+    <template id="uwuwindowing-window">
+      <div class="window">
+        <table aria-label="presentation" class="header">
+          <tr>
+            <th class="title">Hello World</th>
+            <th class="gap_filler"></th>
+            <th><button>_</button></th>
+            <th><button>□</button></th>
+            <th><button>X</button></th>
+          </tr>
+        </table>
+        
+        <div class="content" style="flex: 1; min-height: 0; width: 100%;">
+        </div>
+      </div>
+    </template>
+    
+    <x-popup-to-primary />
+  </body>
+</html>

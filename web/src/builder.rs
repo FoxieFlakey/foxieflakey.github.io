@@ -218,7 +218,11 @@ impl<'fetcher> Builder<'fetcher> {
 
             None
             | Some(
-                ResourceType::Css | ResourceType::PreprocessAndIncludeHtml | ResourceType::RawBytes,
+                ResourceType::Css
+                | ResourceType::PreprocessAndIncludeHtml
+                | ResourceType::RawBytes
+                | ResourceType::Json
+                | ResourceType::JavaScript,
             ) => {
                 // These resources has the data embededded directly onto 'Resource'
                 match state.call_fetcher(&path) {
@@ -296,11 +300,15 @@ impl<'fetcher> Builder<'fetcher> {
                     inferred = Some(mime::TEXT_CSS);
                     ty = res_type;
                 }
+                ResourceType::Json => {
+                    inferred = Some(mime::APPLICATION_JSON);
+                    ty = res_type;
+                }
                 ResourceType::WasmRust => {
                     inferred = Some("application/wasm".parse().unwrap());
                     ty = res_type;
                 }
-                ResourceType::WasmRustLoader => {
+                ResourceType::JavaScript | ResourceType::WasmRustLoader => {
                     inferred = Some(mime::TEXT_JAVASCRIPT);
                     ty = res_type;
                 }
@@ -329,6 +337,8 @@ impl<'fetcher> Builder<'fetcher> {
             ResourceType::WasmRust
             | ResourceType::WasmRustLoader
             | ResourceType::HtmlBuildResource
+            | ResourceType::JavaScript
+            | ResourceType::Json
             | ResourceType::RawBytes => Ok((inferred, data, state)),
             ResourceType::PreprocessAndIncludeHtml => {
                 let mut generators = HashMap::new();

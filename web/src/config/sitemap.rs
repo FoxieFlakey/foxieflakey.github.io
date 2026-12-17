@@ -35,6 +35,8 @@ pub fn generate_monolithic(all_resources: &HashMap<String, Resource<'_>>) -> Vec
                     | Resource::WasmRust
                     | Resource::Css(_)
                     | Resource::HtmlBuildResource(_)
+                    | Resource::Json(_)
+                    | Resource::JavaScript(_)
                     | Resource::RawBytes(_) => continue,
                     Resource::PreprocessAndIncludeHtml(_) => {
                         url_count += 1;

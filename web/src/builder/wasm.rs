@@ -21,6 +21,8 @@ impl Wasm {
             match resource {
                 config::Resource::RawBytes(_)
                 | config::Resource::HtmlBuildResource(_)
+                | config::Resource::JavaScript(_)
+                | config::Resource::Json(_)
                 | config::Resource::PreprocessAndIncludeHtml(_)
                 | config::Resource::Css(_) => continue,
                 config::Resource::WasmRust => {
