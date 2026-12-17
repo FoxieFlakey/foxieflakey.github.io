@@ -31,12 +31,16 @@
   position: absolute;
   background-image: url("resize_handle.png");
   background-size: cover;
+  background-position: bottom right;
+  background-repeat: no-repeat;
+  z-index: 1000;
 }
 
 @media (pointer: coarse) {
   .window > .resize_handle {
-    width: 32px;
-    height: 32px;
+    width: 48px;
+    height: 48px;
+    background-size: 32px 32px;
   }
 }
 
