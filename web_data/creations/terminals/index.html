@@ -25,8 +25,6 @@
     <script src="$root/js/xterm/addon-search.js" defer></script>
     <script src="$root/js/xterm/addon-web-links.js" defer></script>
     <script src="$root/js/xterm/addon-webgl.js" defer></script>
-    <script src="$root/creations/terminals/window.js" defer></script>
-    <script src="$root/creations/terminals/script.js" defer></script>
   </head>
   
   <body>
@@ -34,22 +32,41 @@
       Javascript is REQUIRED! How else xterm.js works :3<br />
     </noscript>
     
+    <p>
+      <button id="open_window">Open terminal window :3</button>
+    </p>
+    
     <template id="uwuwindowing-window">
       <div class="window">
         <table aria-label="presentation" class="header">
           <tr>
             <th class="title">Hello World</th>
             <th class="gap_filler"></th>
-            <th><button>_</button></th>
-            <th><button>□</button></th>
-            <th><button>X</button></th>
+            <!-- <th><button>_</button></th>
+            <th><button>□</button></th> -->
+            <th><button class="close_button">✕</button></th>
           </tr>
         </table>
         
-        <div class="content" style="flex: 1; min-height: 0; width: 100%;">
-        </div>
+        <div class="content" />
       </div>
     </template>
+
+    <div id="error" hidden style="background-color: #dd0000ff;" />
+    <script>
+      async function load_wasm() {
+        try {
+          const { default: init, call_to_rust } = await import("$root/creations/terminals/rust_side.js");
+          (await init()).call_to_rust()
+        } catch (error) {
+          console.error("Detailed Error Context:", error);
+          document.getElementById("error").textContent = "Error loading Wasm: " + error;
+          document.getElementById("error").hidden = false
+        }
+      }
+      
+      load_wasm()
+    </script>
     
     <x-popup-to-primary />
   </body>

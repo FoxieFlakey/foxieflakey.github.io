@@ -108,6 +108,7 @@ pub static RESOURCES: LazyLock<HashMap<String, Resource>> = LazyLock::new(|| {
         json!("/js/xterm/addon-clipboard.js.map"),
         js!("/js/xterm/addon-clipboard.js"),
         css!("/css/xterm.css"),
+        wasm!("/creations/terminals/rust_side"),
         // Do not remove this comment too, its for scanning stuffs
     ];
 

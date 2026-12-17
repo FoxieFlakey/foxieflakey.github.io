@@ -1,13 +1,15 @@
 .window {
   background-color: lightgray;
   position: absolute;
-  top: 70px;
-  left: 200px;
-  width: 400px;
-  height: 200px;
-  border: 2px solid black;
+  border: 3px double black;
   display: flex;
   flex-direction: column;
+  min-width: 300px;
+  min-height: 60px;
+  resize: both;
+  overflow: hidden;
+  isolation: isolate;
+  box-sizing: border-box;
 }
 
 .window > .header {
@@ -16,6 +18,11 @@
   border-bottom: 2px solid black;
   border-collapse: collapse;
   border-spacing: 0px;
+  user-select: none;
+}
+
+.window.unfocused > .header {
+  background-color: #b95f00;
 }
 
 .window > .header .gap_filler {
@@ -28,6 +35,13 @@
 
 .window > .header .title {
   padding: 5px;
+}
+
+.window > .content {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
 }
 
 .window > .header button {
