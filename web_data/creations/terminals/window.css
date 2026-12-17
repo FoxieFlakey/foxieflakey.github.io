@@ -33,6 +33,13 @@
   background-size: cover;
 }
 
+@media (pointer: coarse) {
+  .window > .resize_handle {
+    width: 32px;
+    height: 32px;
+  }
+}
+
 .window.unfocused > .header {
   background-color: #b95f00;
 }
