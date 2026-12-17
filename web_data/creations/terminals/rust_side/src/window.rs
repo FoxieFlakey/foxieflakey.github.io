@@ -4,20 +4,18 @@ use std::{
 };
 
 use wasm_bindgen::{JsCast, prelude::Closure};
-use web_sys::{HtmlElement, HtmlTemplateElement, PointerEvent, ResizeObserver};
+use web_sys::{HtmlElement, HtmlTemplateElement, PointerEvent};
 
 struct Shared {
     position: (i32, i32),
     state: MovementState,
+    resizing_state: MovementState,
     //NOTE: This 'window' mean the browser's 'window' not this
     on_window_resize: Closure<dyn FnMut()>,
-    window_resize_observer: ResizeObserver,
     on_resize_callbacks: Vec<Box<dyn FnMut()>>,
     on_close_callbacks: Vec<Box<dyn FnMut()>>,
     on_focus_callbacks: Vec<Box<dyn FnMut()>>,
     on_focus_lost_callbacks: Vec<Box<dyn FnMut()>>,
-
-    _observer_callback: Closure<dyn FnMut(js_sys::Array)>,
 }
 
 pub struct Window {
@@ -28,6 +26,7 @@ pub struct Window {
 
     title_element: HtmlElement,
     content_element: HtmlElement,
+    resize_handle_element: HtmlElement,
     state: Mutex<Shared>,
 }
 
@@ -81,11 +80,6 @@ impl Drop for Window {
         self.container
             .remove_child(&self.this)
             .expect("Cannot remove 'window'");
-        self.state
-            .get_mut()
-            .unwrap()
-            .window_resize_observer
-            .disconnect();
     }
 }
 
@@ -151,17 +145,26 @@ impl Window {
             .dyn_into::<HtmlElement>()
             .expect("Cannot cast into HtmlElement");
 
+        let resize_handle = elem
+            .query_selector(".resize_handle")
+            .expect("Cannot query selector for resize_handle element")
+            .expect("Cannot find resize_handle element")
+            .dyn_into::<HtmlElement>()
+            .expect("Cannot cast into HtmlElement");
+
         let ret = Arc::new_cyclic(|weak: &Weak<Window>| {
             let ret2 = weak.clone();
             let event_handler =
                 Closure::<dyn FnMut(PointerEvent)>::new(move |event: PointerEvent| {
+                    let ret2 = ret2.upgrade().unwrap();
+                    ret2.focus();
+
                     // https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/buttons
                     if event.buttons() & 0x01 == 0 {
                         // Left/primary button wasnt clicked dont drag
                         return;
                     }
 
-                    let ret2 = ret2.upgrade().unwrap();
                     if let Some(target) = event.target() {
                         let target = target
                             .dyn_into::<HtmlElement>()
@@ -296,35 +299,6 @@ impl Window {
                 )
                 .expect("Cannot listen for window resize event");
 
-            let mut id = None;
-            let ret2 = weak.clone();
-            let callback_closure = Closure::<dyn FnMut()>::new(move || {
-                let ret2 = ret2.upgrade().unwrap();
-                ret2.state
-                    .lock()
-                    .unwrap()
-                    .on_resize_callbacks
-                    .iter_mut()
-                    .for_each(|x| x());
-            });
-            let observer_callback = Closure::<dyn FnMut(js_sys::Array)>::new(move |_| {
-                if let Some(x) = id {
-                    WINDOW.clear_timeout_with_handle(x);
-                }
-
-                let new_id = WINDOW
-                    .set_timeout_with_callback_and_timeout_and_arguments_0(
-                        callback_closure.as_ref().unchecked_ref(),
-                        100,
-                    )
-                    .expect("Cannot setTimeout");
-                id = Some(new_id);
-            });
-
-            let observer = ResizeObserver::new(observer_callback.as_ref().unchecked_ref())
-                .expect("Cannot create resize observer");
-            observer.observe(&elem);
-
             let ret2 = weak.clone();
             let event_handler = Closure::<dyn FnMut()>::new(move || {
                 let ret2 = ret2.upgrade().unwrap();
@@ -378,6 +352,112 @@ impl Window {
             .expect("Cannot listen for focusin for window");
             mem::forget(event_handler);
 
+            let ret2 = weak.clone();
+            let event_handler =
+                Closure::<dyn FnMut(PointerEvent)>::new(move |event: PointerEvent| {
+                    let ret2 = ret2.upgrade().unwrap();
+                    let size = ret2.get_size();
+                    let mut state = ret2.state.lock().unwrap();
+                    let offset_x = (state.position.0 + size.0) - event.client_x();
+                    let offset_y = (state.position.1 + size.1) - event.client_y();
+
+                    if matches!(state.resizing_state, MovementState::NotGrabbed) {
+                        state.resizing_state = MovementState::Grabbed {
+                            offset_x,
+                            offset_y,
+                            pointer_id: event.pointer_id(),
+                        };
+                    }
+
+                    ret2.resize_handle_element
+                        .set_pointer_capture(event.pointer_id())
+                        .expect("Cannot capture pointer");
+                });
+            resize_handle
+                .add_event_listener_with_callback(
+                    "pointerdown",
+                    event_handler.as_ref().unchecked_ref(),
+                )
+                .expect("Cannot listen for pointerdown event");
+            mem::forget(event_handler);
+
+            let ret2 = weak.clone();
+            let event_handler =
+                Closure::<dyn FnMut(PointerEvent)>::new(move |event: PointerEvent| {
+                    let ret2 = ret2.upgrade().unwrap();
+                    let state = ret2.state.lock().unwrap();
+                    if let MovementState::Grabbed {
+                        offset_x, offset_y, ..
+                    } = state.resizing_state.clone()
+                    {
+                        let new_size_x =
+                            u32::try_from(event.client_x() - state.position.0 + offset_x)
+                                .unwrap_or(0);
+                        let new_size_y =
+                            u32::try_from(event.client_y() - state.position.1 + offset_y)
+                                .unwrap_or(0);
+                        drop(state);
+                        ret2.set_size(new_size_x, new_size_y);
+                    }
+                });
+            resize_handle
+                .add_event_listener_with_callback(
+                    "pointermove",
+                    event_handler.as_ref().unchecked_ref(),
+                )
+                .expect("Cannot listen for pointermove event");
+            mem::forget(event_handler);
+
+            let ret2 = weak.clone();
+            let event_handler =
+                Closure::<dyn FnMut(PointerEvent)>::new(move |event: PointerEvent| {
+                    let ret2 = ret2.upgrade().unwrap();
+                    let mut state = ret2.state.lock().unwrap();
+                    if let MovementState::Grabbed {
+                        offset_x,
+                        offset_y,
+                        pointer_id,
+                    } = state.resizing_state.clone()
+                    {
+                        state.resizing_state = MovementState::NotGrabbed;
+
+                        let new_size_x =
+                            u32::try_from(event.client_x() - state.position.0 + offset_x)
+                                .unwrap_or(0);
+                        let new_size_y =
+                            u32::try_from(event.client_y() - state.position.1 + offset_y)
+                                .unwrap_or(0);
+                        drop(state);
+                        ret2.set_size(new_size_x, new_size_y);
+
+                        if ret2.resize_handle_element.has_pointer_capture(pointer_id) {
+                            ret2.resize_handle_element
+                                .release_pointer_capture(pointer_id)
+                                .expect("Cannot release pointer capture");
+                        }
+                    }
+                });
+
+            resize_handle
+                .add_event_listener_with_callback(
+                    "pointercancel",
+                    event_handler.as_ref().unchecked_ref(),
+                )
+                .expect("Cannot listen for pointercancel event");
+            resize_handle
+                .add_event_listener_with_callback(
+                    "pointerup",
+                    event_handler.as_ref().unchecked_ref(),
+                )
+                .expect("Cannot listen for pointerup event");
+            resize_handle
+                .add_event_listener_with_callback(
+                    "lostpointercapture",
+                    event_handler.as_ref().unchecked_ref(),
+                )
+                .expect("Cannot listen for pointerup event");
+            mem::forget(event_handler);
+
             Window {
                 title: title.to_string(),
                 container,
@@ -386,16 +466,16 @@ impl Window {
                     position: (0, 0),
                     state: MovementState::NotGrabbed,
                     on_window_resize,
-                    window_resize_observer: observer,
                     on_resize_callbacks: Vec::new(),
                     on_close_callbacks: Vec::new(),
                     on_focus_callbacks: Vec::new(),
                     on_focus_lost_callbacks: Vec::new(),
-                    _observer_callback: observer_callback,
+                    resizing_state: MovementState::NotGrabbed,
                 }),
                 header,
                 title_element,
                 content_element,
+                resize_handle_element: resize_handle,
             }
         });
 
@@ -413,6 +493,13 @@ impl Window {
             .style()
             .set_property("height", &format!("{}px", height))
             .expect("Cannot set 'height' property");
+
+        self.state
+            .lock()
+            .unwrap()
+            .on_resize_callbacks
+            .iter_mut()
+            .for_each(|x| x());
     }
 
     pub fn get_size(&self) -> (i32, i32) {
@@ -465,6 +552,10 @@ impl Window {
 
     pub fn set_unfocused(&self) {
         let _ = self.this.class_list().add_1("unfocused");
+    }
+
+    fn focus(&self) {
+        self.this.focus().expect("Cannot call focus on HtmlElement");
     }
 
     pub fn on_focus<F: FnMut() + 'static>(&self, callback: F) {

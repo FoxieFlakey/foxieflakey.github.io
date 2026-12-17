@@ -6,7 +6,6 @@
   flex-direction: column;
   min-width: 300px;
   min-height: 60px;
-  resize: both;
   overflow: hidden;
   isolation: isolate;
   box-sizing: border-box;
@@ -19,6 +18,19 @@
   border-collapse: collapse;
   border-spacing: 0px;
   user-select: none;
+  touch-action: none;
+}
+
+.window > .resize_handle {
+  width: 16px;
+  height: 16px;
+  user-select: none;
+  touch-action: none;
+  bottom: 0px;
+  right: 0px;
+  position: absolute;
+  background-image: url("resize_handle.png");
+  background-size: cover;
 }
 
 .window.unfocused > .header {

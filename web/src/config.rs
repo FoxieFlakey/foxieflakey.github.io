@@ -110,6 +110,7 @@ pub static RESOURCES: LazyLock<HashMap<String, Resource>> = LazyLock::new(|| {
         css!("/css/xterm.css"),
         wasm!("/creations/terminals/rust_side"),
         html!("/creations/terminals/index.html"),
+        raw!("/creations/terminals/resize_handle.png"),
         // Do not remove this comment too, its for scanning stuffs
     ];
 
