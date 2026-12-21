@@ -33,6 +33,10 @@ clean:
 	cargo clean
 	rm -rf $(output_dir)
 
+.PHONY: web
+web: $(web_binary)
+	$(web_binary) $(ARGS)
+
 # Cargo know whats changed, so ehh lets make this PHONY
 .PHONY: $(web_binary)
 $(web_binary):

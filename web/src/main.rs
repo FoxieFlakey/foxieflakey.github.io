@@ -55,6 +55,12 @@ enum Cmd {
         /// This would contain temporary data from hot rebuilding
         #[arg(long, requires = "web_src_dir")]
         hot_rebuild_temp_dir: Option<PathBuf>,
+        /// Represent an URL pointing to website like
+        /// https://foxieflakey.github.io/ when hosting
+        /// on github pages. So the site can find the
+        /// resources via absolute URLs the default is http://IP:port/
+        #[arg(long)]
+        root: Option<String>,
         /// The IP address where the website will be accesible
         /// has to be one IP, binding to multiple IPs are explicitly
         /// not allowed.
@@ -81,9 +87,11 @@ fn main() -> Result<ExitCode, ExitCode> {
         Cmd::Dump { root, .. } => config = Config { root: root.clone() },
 
         #[cfg(feature = "built_in_server")]
-        Cmd::Serve { ip, port, .. } => {
+        Cmd::Serve { ip, port, root, .. } => {
             config = Config {
-                root: format!("http://{ip}:{port}"),
+                root: root
+                    .clone()
+                    .unwrap_or_else(|| format!("http://{ip}:{port}")),
             }
         }
     }
@@ -117,6 +125,7 @@ fn main() -> Result<ExitCode, ExitCode> {
             port,
             web_src_dir: web_dir,
             hot_rebuild_temp_dir,
+            ..
         } => {
             use std::io::ErrorKind;
             use std::sync::Arc;
