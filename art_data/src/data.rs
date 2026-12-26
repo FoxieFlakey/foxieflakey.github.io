@@ -24,7 +24,15 @@ macro_rules! art {
 }
 #[rustfmt::skip]
 // Dont touch the line next to this, its modified by lua
-pub static ARTS: [Art; 364] = [
+pub static ARTS: [Art; 365] = [
+    art! {
+        posted_on: NaiveDate::from_ymd_opt(2026, 12, 26).unwrap(),
+        data: include_bytes!("data/Merry_Christmas_Texted.png"),
+        title: "(Texted) Merry Christmas Everyone",
+        page_id: "texted_merry_christmas_everyone_2026",
+        description_long: "So I added little  text about what I think about year 2026",
+        keywords: &["foxieflakey", "the", "cute", "red", "fox", "girl", "snow", "angel", "merry", "christmas", "snow", "outfit", "cute"]
+    },
     art! {
         posted_on: NaiveDate::from_ymd_opt(2026, 12, 26).unwrap(),
         data: include_bytes!("data/Merry_Christmas.png"),
@@ -3435,6 +3443,7 @@ what do you all think?",
         description_long: "A drawing of my OC (which is primary representation of me :3 )",
     },
 ];
+
 
 
 
