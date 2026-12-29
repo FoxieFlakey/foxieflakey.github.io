@@ -37,6 +37,9 @@ clean:
 web: $(web_binary)
 	$(web_binary) $(ARGS)
 
+build-web: $(web_binary)
+	echo "Built web binary"
+
 # Cargo know whats changed, so ehh lets make this PHONY
 .PHONY: $(web_binary)
 $(web_binary):
